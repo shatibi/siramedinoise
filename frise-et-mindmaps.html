@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frise et mindmaps de Médine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout : une colonne de lecture ; frise verticale à gauche, puis une carte mentale par partie (centre → branches en grille). */
+:root {
+  --bg: #f7f4ee;
+  --card: #fffdf9;
+  --text: #3d3a35;
+  --muted: #7a746a;
+  --line: #e6e0d4;
+  --accent: #7f9c8a;
+  --accent-soft: #e6eee8;
+  --qui: #7f9c8a;      --qui-soft: #e6eee8;
+  --ou: #b8975e;       --ou-soft: #f4ecdc;
+  --pq: #7d8fab;       --pq-soft: #e6ebf3;
+  --der: #9a86a8;      --der-soft: #efe9f3;
+  --lec: #c08a7e;      --lec-soft: #f6e7e3;
+  --cle: #8f9a5e;      --cle-soft: #eef0e0;
+  --display: "Alegreya", Georgia, "Times New Roman", serif;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #23221f; --card: #2d2b27; --text: #e9e4da; --muted: #a69f92; --line: #3e3b35;
+  --accent: #9db8a6; --accent-soft: #34403a;
+  --qui: #9db8a6; --qui-soft: #33403a; --ou: #d1b27a; --ou-soft: #433a2a;
+  --pq: #9fb0cc; --pq-soft: #343a46; --der: #b9a6c7; --der-soft: #3c3543;
+  --lec: #d6a297; --lec-soft: #463431; --cle: #b3bd84; --cle-soft: #3a3d2c;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #23221f; --card: #2d2b27; --text: #e9e4da; --muted: #a69f92; --line: #3e3b35;
+  --accent: #9db8a6; --accent-soft: #34403a;
+  --qui: #9db8a6; --qui-soft: #33403a; --ou: #d1b27a; --ou-soft: #433a2a;
+  --pq: #9fb0cc; --pq-soft: #343a46; --der: #b9a6c7; --der-soft: #3c3543;
+  --lec: #d6a297; --lec-soft: #463431; --cle: #b3bd84; --cle-soft: #3a3d2c;
+  color-scheme: dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 48px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+header.top{padding-block:28px 12px}
+header.top h1{font-size:2rem}
+header.top p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+nav.toc{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:thin}
+nav.toc a{flex:0 0 auto;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;font-size:.9rem;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none;background:var(--accent-soft)}
+.d{font-size:.72rem;font-weight:700;letter-spacing:.03em;color:var(--muted);border:1px solid var(--line);border-radius:6px;
+  padding:0 5px;margin-left:4px;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:1px}
+section{padding-top:36px;scroll-margin-top:64px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head .n{font-family:var(--display);font-size:1rem;color:var(--accent);font-weight:700}
+.sec-head h2{font-size:1.55rem}
+.sec-head .d{font-size:.78rem}
+
+/* Frise */
+.frise{list-style:none;margin:0;padding:0;position:relative}
+.frise::before{content:"";position:absolute;left:111px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ev{display:grid;grid-template-columns:96px 30px 1fr;gap:0 0;align-items:start;padding-block:7px}
+.ev .when{font-size:.82rem;color:var(--muted);text-align:right;padding-right:10px;padding-top:3px;font-variant-numeric:tabular-nums;line-height:1.25}
+.ev .dot{width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--accent);margin:5px auto 0;position:relative;z-index:1}
+.ev.big .dot{width:18px;height:18px;margin-top:3px;background:var(--accent)}
+.ev .what{min-width:0}
+.ev .what strong{font-family:var(--display);font-size:1.08rem}
+.ev.big .what strong{font-size:1.22rem}
+.ev .what p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.ev.side .dot{border-color:var(--ou);width:10px;height:10px;margin-top:7px}
+.ev.side .what strong{font-family:var(--body);font-size:.98rem;font-weight:500}
+.ev.end .dot{border-style:dashed}
+.note{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;font-size:.92rem;color:var(--muted);margin-top:14px}
+.legend-frise{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:4px 0 12px}
+.legend-frise span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:3px solid var(--accent)}
+.legend-frise span.s::before{border-color:var(--ou);border-width:2px}
+
+/* Mindmap */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.legend span{font-size:.82rem;border-radius:999px;padding:2px 10px;background:var(--k-soft);color:var(--text);border:1px solid var(--k)}
+.mm{position:relative}
+.center{position:relative;z-index:1;max-width:620px;margin:0 auto;background:var(--accent);color:var(--card);border-radius:20px;
+  padding:16px 22px;text-align:center}
+.center h3{font-size:1.35rem}
+.center p{margin:6px 0 0;font-size:.95rem;opacity:.95}
+.center .d{color:var(--card);border-color:color-mix(in srgb, var(--card) 50%, transparent)}
+.stem{width:2px;height:22px;background:var(--line);margin:0 auto}
+.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;
+  border-top:2px solid var(--line);padding-top:18px;position:relative}
+.br{--k:var(--qui);--k-soft:var(--qui-soft);background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px 12px;position:relative;min-width:0}
+.br::before{content:"";position:absolute;top:-19px;left:24px;width:2px;height:18px;background:var(--line)}
+.br .bh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.br .tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--k);background:var(--k-soft);
+  border-radius:6px;padding:1px 7px}
+.br h4{font-family:var(--display);font-size:1.08rem;margin:0;line-height:1.25}
+.br ul{margin:0;padding-left:18px}
+.br li{margin:3px 0}
+.br li::marker{color:var(--k)}
+.br .lec{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.br .lec b{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--lec)}
+.br .lec li::marker{color:var(--lec)}
+q{font-style:italic;quotes:"« " " »"}
+.k-qui{--k:var(--qui);--k-soft:var(--qui-soft)} .k-ou{--k:var(--ou);--k-soft:var(--ou-soft)}
+.k-pq{--k:var(--pq);--k-soft:var(--pq-soft)} .k-der{--k:var(--der);--k-soft:var(--der-soft)}
+.k-lec{--k:var(--lec);--k-soft:var(--lec-soft)} .k-cle{--k:var(--cle);--k-soft:var(--cle-soft)}
+.recite{margin-top:12px;font-size:.92rem;color:var(--muted)}
+.recite b{color:var(--text)}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+
+@media (max-width:520px){
+  body{font-size:16px}
+  header.top h1{font-size:1.6rem}
+  .frise::before{left:81px}
+  .ev{grid-template-columns:66px 30px 1fr}
+  .ev .when{font-size:.74rem}
+  .branches{border-top:none;padding-top:0}
+  .br::before{display:none}
+  .center{border-radius:16px}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  nav.toc{display:none}
+  section.map{break-before:page}
+  .br{break-inside:avoid}
+  .center{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p style="margin:0 0 10px"><a href="index.html" style="color:inherit">← Retour au quiz</a></p>
+  <h1>De l’hégire à la veille d’Uhud</h1>
+  <p>Une frise pour le squelette, puis une carte mentale par partie. Tout vient uniquement du cours « Période médinoise » ; le petit numéro gris (d.13) renvoie à la diapo.</p>
+</header>
+
+<nav class="toc" id="toc" aria-label="Sommaire"></nav>
+
+<section id="frise">
+  <div class="sec-head"><span class="n">Frise</span><h2>Le point chronologique</h2><span class="d">d.39</span></div>
+  <div class="legend-frise"><span>Étape du point chronologique (d.39)</span><span class="s">Autre événement daté dans le cours</span></div>
+  <ol class="frise" id="frise-list"></ol>
+  <div class="note">Le cours ne donne pas de date précise pour tout. Seules les dates écrites dans les diapos sont indiquées ; ailleurs, c’est l’ordre de la diapo 39 qui fait foi. Les expéditions des premiers temps (Al-Aboua, premier escadron, traité avec Bani Damra) sont dans la diapo 24-25, sans place dans le point chronologique.</div>
+</section>
+
+<div id="maps"></div>
+
+<footer>Source unique : cours « Période médinoise », diapos 8 à 39. Pour réviser : raconte chaque carte à voix haute, sans notes, puis vérifie ce que tu as oublié.</footer>
+</div>
+
+<script>
+const D = n => `<span class="d">d.${n}</span>`;
+
+const FRISE = [
+  {w:"Avant l’hégire", t:"Tour des tribus, puis ‘Aqaba I et ‘Aqaba II", p:"6 premiers médinois croyants ; Mous’ab ibn ‘Umayr envoyé à Médine.", d:"9-10", c:"side"},
+  {w:"", t:"La Hijra vers Médine", p:"Complot à Dar An-Nadwa, grotte de Thawr, 100 chameaux de récompense, 8 jours de route.", d:"11-13", c:"big"},
+  {w:"", t:"Construction de la mosquée de Quba", p:"4 jours à Quba : la 1ère mosquée de l’Islam.", d:"13"},
+  {w:"", t:"L’entrée du Prophète ﷺ à Médine", p:"La chamelle « est guidée » ; premiers jours chez Abu Ayoub Al-Ansari.", d:"14"},
+  {w:"", t:"Les fondements de la société", p:"Mosquée, fraternité, Charte de Médine.", d:"20-23"},
+  {w:"An 02", t:"Crise économique", p:"Ahl al-Saffa, marché, Siyam (Sha’ban an 02), Zakat (an 02).", d:"26"},
+  {w:"16 mois après la hijra", t:"Changement de qibla", p:"La qibla est établie vers la Mecque.", d:"26"},
+  {w:"Ramadan an 02", t:"La bataille de Badr", p:"314 musulmans contre 1000. Victoire : 14 morts côté musulman, 70 côté Quraych et 70 prisonniers.", d:"28-34", c:"big"},
+  {w:"", t:"La mort de Rouqaya", p:"Enterrée au moment où arrive l’annonce de la victoire. Puis le premier ‘id al-fitr.", d:"36"},
+  {w:"Mi-Shawal an 02", t:"Expulsion de Banu Qaynouqa’", p:"Siège de 15 jours, 3 jours pour partir, départ pour le Sham.", d:"37-38"},
+  {w:"Shawal (ou Dhul Hijja)", t:"Le mariage d’Ali et Fatima", p:"Un bouclier en dot.", d:"36"},
+  {w:"Dhul-Hijja an 02", t:"Expédition d’as-Sawiq", p:"Abu Sufiane et 200 hommes ; un Ansari et un homme qui lui était associé tués.", d:"37", c:"side"},
+  {w:"", t:"Premier ‘id al-adha", p:"Deux moutons blancs au contour des yeux noirs.", d:"38", c:"side"},
+  {w:"Sha’ban an 03", t:"Mariage avec Hafsa bint Omar", p:"Dernière étape avant Uhud.", d:"38"},
+  {w:"Ensuite", t:"La bataille d’Uhud (la vengeance de Quraych)", p:"La suite du cours, pour l’examen de janvier.", d:"40", c:"end"}
+];
+
+/* k : qui | ou | pq (pourquoi) | der (déroulé / comment) | cle (chiffres et paroles) | lec (leçons) */
+const KIND = {qui:"Qui", ou:"Où et quand", pq:"Pourquoi", der:"Comment", cle:"À retenir par cœur", lec:"Leçons"};
+
+const MAPS = [
+{ id:"avant", titre:"Avant l’hégire : les tribus et les allégeances", d:"9-10",
+  c:"Le Prophète ﷺ fait le tour des tribus arabes à la Mecque", cp:"Il cherche une tribu forte pour le protéger.",
+  b:[
+  {k:"qui", h:"Les tribus rencontrées", i:[
+    `Banu ‘Amir : refusent, car ils n’auraient pas le pouvoir par la suite ${D(9)}`,
+    `Banu Chayban : protégeraient le Prophète ﷺ des dangers venant d’Arabie, mais pas de Perse ${D(9)}`,
+    `La première vague de médinois : 6 personnes embrassent l’islam ${D(9)}`,
+    `Mous’ab ibn ‘Umayr est envoyé avec les médinois ${D(10)}`]},
+  {k:"der", h:"Sa méthode, contre celle d’Abu Jahl", i:[
+    `Il les rencontrait la nuit ${D(9)}`,
+    `Il les rencontrait dans leur campement`,
+    `Il était toujours accompagné`,
+    `Il s’assurait que c’étaient des tribus fortes`]},
+  {k:"cle", h:"Les deux allégeances d’al-‘Aqaba", i:[
+    `<b>‘Aqaba I</b> : unicité d’Allah sans associé ; ne pas voler ; ne pas forniquer ; ne pas tuer leurs enfants ; ne pas diffamer ; ne pas lui désobéir quand il appelle au bien ${D(10)}`,
+    `<b>‘Aqaba II</b> : les mêmes engagements, <b>plus</b> défendre le Prophète ﷺ comme leur propre personne, leur famille et leurs biens ${D(10)}`]},
+  {k:"pq", h:"Pourquoi Médine et pas la Mecque ?", i:[
+    `Les juifs de Médine annonçaient l’arrivée d’un Prophète ${D(9)}`,
+    `La Mecque vivait paisiblement, Médine connaissait une guerre terrible ${D(9)}`]}
+  ]},
+
+{ id:"hegire", titre:"L’hégire vers Médine", d:"11-14",
+  c:"La Hijra : de la Mecque à Médine", cp:"Quraych complote, Allah fait échouer le complot.",
+  b:[
+  {k:"pq", h:"Pourquoi partir ?", i:[
+    `Le Prophète ﷺ autorise les compagnons à émigrer : une menace pour Quraych ${D(11)}`,
+    `Quraych se réunit à Dar An-Nadwa et complote : l’emprisonner, le tuer ou le bannir (Al-Anfal, v.30) ${D(11)}`,
+    `Jibril informe le Prophète ﷺ ${D(11)}`]},
+  {k:"qui", h:"Chacun son rôle", i:[
+    `Abu Bakr : visite à une heure inhabituelle ; entre le premier dans la grotte ${D(11)}${D(12)}`,
+    `Ali : prend la place du Prophète ﷺ chez lui ${D(12)}`,
+    `Asma : apporte les provisions à la grotte`,
+    `Abd Allah : rapporte ce qui se dit à la Mecque`,
+    `Fouhaïra : efface les traces d’Asma et d’Abd Allah`,
+    `Un guide est choisi, les montures préparées ${D(11)}`]},
+  {k:"ou", h:"Le trajet", i:[
+    `La grotte de Thawr ; Quraych arrive au pied de la grotte ${D(12)}${D(13)}`,
+    `8 jours de la grotte à Médine, par un chemin inhabituel dans le désert ${D(13)}`,
+    `En route : Souraqa ibn Malik, la tente d’Oum Ma’bad, « Al-Mouhanan » ${D(13)}`,
+    `4 jours à Quba : construction de la 1ère mosquée de l’Islam ${D(13)}`,
+    `Médine : la chamelle choisit le lieu de vie et de la mosquée ; premiers jours chez Abu Ayoub Al-Ansari ${D(14)}`]},
+  {k:"cle", h:"Chiffres et paroles", i:[
+    `100 chameaux pour qui le ramène mort ou vif ${D(13)}`,
+    `Invocation : « Seigneur, fais que j’entre par une entrée de vérité et que je sorte par une sortie de vérité… » (Al-Isra, v.80) ${D(11)}`,
+    `À la Mecque : <q>Par Allah, tu es la meilleure des terres… Si je n’avais pas été contraint de partir je ne t’aurais pas quitté.</q> ${D(12)}`,
+    `Dans la grotte : <q>Que dis-tu de deux dont Allah est le troisième ?</q> ${D(13)}`,
+    `À Médine : <q>Laissez-la, elle est guidée.</q> ${D(14)}`]}
+  ]},
+
+{ id:"lecons", titre:"Les leçons de l’hégire", d:"15-16",
+  c:"Ce que l’hégire nous enseigne", cp:"Huit leçons tirées du voyage.",
+  b:[
+  {k:"lec", h:"La confiance en Allah (Tawakkul)", i:[
+    `Entreprendre les causes comme si elles étaient tout, puis se tourner vers Allah comme si elles ne valaient rien ${D(15)}`,
+    `Invocation, causes matérielles, s’en remettre à Allah`]},
+  {k:"lec", h:"Les sacrifices sur le chemin de la foi", i:[
+    `Le Prophète ﷺ quitte sa ville natale ${D(15)}`,
+    `Abu Bakr dépense toute sa fortune`,
+    `Souhayb ar-Roumi renonce à ses biens`]},
+  {k:"lec", h:"L’amour des compagnons pour le Prophète ﷺ", i:[
+    `Abu Bakr pleure de joie et a peur pour lui ${D(15)}`,
+    `L’attente quotidienne des compagnons à Médine`]},
+  {k:"lec", h:"Une communauté entière au service de l’islam", i:[
+    `Les femmes : Asma ${D(15)}`,
+    `Les hommes : Fouhaïra`,
+    `Les jeunes : Ali, Abd Allah`]},
+  {k:"lec", h:"Le rôle des femmes n’est pas secondaire", i:[
+    `Asma fait face à Abu Jahl ${D(16)}`,
+    `Asma et Aïcha patientent au départ de leur père`,
+    `Oum Salama perd son mari et continue la hijra`]},
+  {k:"lec", h:"Le musulman peut s’aider des non-musulmans", i:[
+    `Leçon énoncée telle quelle dans le cours ${D(16)}`]},
+  {k:"lec", h:"Les contradictions de Quraych", i:[
+    `Ils ne le croient pas menteur, mais renient les versets d’Allah (Al-An’am, v.33) ${D(16)}`]},
+  {k:"lec", h:"Saisir chaque occasion d’apporter la lumière", i:[
+    `L’épisode avec Oum Ma’bad ${D(16)}`,
+    `La rencontre avec « Al-Mouhanan »`,
+    `Bourayda Al-Aslami et sa tribu embrassent l’islam`]}
+  ]},
+
+{ id:"medine", titre:"Médine à l’arrivée du Prophète ﷺ", d:"18-19",
+  c:"La société médinoise à l’arrivée du Prophète ﷺ", cp:"Qui y vit, et les lieux à situer.",
+  b:[
+  {k:"qui", h:"Les composantes de la société", i:[
+    `Le clan des Aws ${D(18)}`,
+    `Le clan des Khazraj`,
+    `Les tribus juives : Banu Qaynouqa’, Banu an-Nadir, Banu Quraydha`]},
+  {k:"ou", h:"Les lieux importants", i:[
+    `La mosquée du Prophète ﷺ ${D(19)}`,
+    `Le mont Uhud`,
+    `Le cimetière d’al-Baqi’`,
+    `Le marché de Médine`]},
+  {k:"pq", h:"Rappel : ce qui distinguait Médine", i:[
+    `Les juifs y annonçaient l’arrivée d’un Prophète ${D(9)}`,
+    `Médine connaissait une guerre terrible ${D(9)}`]}
+  ]},
+
+{ id:"fondements", titre:"Les fondements de la société de Médine", d:"20-23",
+  c:"Trois fondements pour bâtir la société", cp:"1. La mosquée · 2. La fraternité · 3. La Charte de Médine",
+  b:[
+  {k:"der", h:"1. La construction de la mosquée", i:[
+    `À l’endroit où sa chamelle s’est assise ${D(20)}`,
+    `Terre achetée à deux orphelins`,
+    `Le Prophète ﷺ construit avec ses compagnons`,
+    `Les maisons de ses femmes avoisinent la mosquée`,
+    `L’appel à la prière`,
+    `Rôle spirituel profond et rôle social majeur`],
+   l:[`Place centrale de la mosquée dans la communauté`,`Symbole de l’universalité de l’Islam`,`Une éducation par l’exemplarité`,`Des personnes compétentes aux postes qui le demandent`]},
+  {k:"der", h:"2. La fraternité entre les musulmans", i:[
+    `« Cramponnez-vous tous ensemble au habl d’Allah et ne soyez pas divisés » (Al Imran, v.103) ${D(22)}`,
+    `Hadith : ne vous haïssez pas, ne vous jalousez pas… pas plus de trois jours de rupture avec son frère`,
+    `Une fraternité particulière, qui met fin à l’esprit tribal`,
+    `Pas qu’un slogan : Abd Ar-Rahman ibn ‘Awf et Sa’d ibn Rabi’`],
+   l:[`Importance de la fraternité ici-bas et dans l’au-delà`,`Le lien de la foi, lien par excellence`,`Un facteur de puissance dans tous les domaines`]},
+  {k:"der", h:"3. La Charte de Médine", i:[
+    `Première constitution de l’histoire (Cheikh Muhammad Hamidullah) ${D(23)}`,
+    `Régit les liens entre les habitants de Médine`,
+    `Art. 10-11 : s’opposer à l’injustice, même venant du fils de l’un d’eux`,
+    `Art. 14 : le plus faible des croyants peut donner la protection, elle lie tous les croyants`,
+    `Art. 16-18 : les juifs qui suivent les croyants sont aidés et traités avec égalité ; aucun ne sera lésé pour être juif ; leurs ennemis ne seront pas secourus`],
+   l:[`L’islam est venu pour que l’homme vive heureux`,`Liberté, égalité et droits de l’Homme pour tous`]}
+  ]},
+
+{ id:"premiers", titre:"Les premiers temps à Médine", d:"24-26",
+  c:"Une nouvelle ère commence", cp:"Se défendre, s’organiser, fonder une civilisation.",
+  b:[
+  {k:"pq", h:"Pourquoi se défendre maintenant ?", i:[
+    `Jusque-là, il n’était pas permis de se défendre ni de répondre aux attaques ${D(24)}`,
+    `L’usage militaire : uniquement pour garantir leurs droits et se défendre`,
+    `Menaces : une caravane avec les biens des musulmans part pour le Sham ; Quraych veut empêcher le nouvel État de naître`,
+    `Quraych les considère comme ennemis de guerre (Sa’d ibn Mou’adh pris à partie) ; la petite Badr ; menaces à l’intérieur de Médine`]},
+  {k:"der", h:"Expéditions et traités", i:[
+    `1ère expédition menée par le Prophète ﷺ : Al-Aboua, à la tête de 200 compagnons ${D(24)}`,
+    `Premier escadron : 60 compagnons`,
+    `Buts : imposer le respect de l’État, affaiblir Quraych et ses alliés, créer des alliances ${D(25)}`,
+    `Exemple : le traité avec Bani Damra. Les traités visent la neutralité, des frontières sûres, la reconnaissance de l’État et la paix pour préparer leur entrée en islam`]},
+  {k:"cle", h:"Chiffres à retenir", i:[
+    `435 jours de préparations et de voyages pour 7 jours de combats effectifs, soit 1,9 % de sa vie ${D(25)}`,
+    `Siyam obligatoire : Sha’ban de l’an 02 ${D(26)}`,
+    `Zakat al-mal et Zakat al-fitr : an 02`,
+    `Qibla vers la Mecque : 16 mois après la hijra`]},
+  {k:"der", h:"La crise économique", i:[
+    `Cause : l’arrivée des Mouhajirun ${D(26)}`,
+    `Un endroit réservé à Ahl al-Saffa dans la mosquée`,
+    `Un marché non loin de la mosquée`,
+    `Naissance de la législation liée au commerce`,
+    `Fraternité Mouhajirun-Ansar : entraide économique aussi`]},
+  {k:"lec", h:"Leçons et idées clés", i:[
+    `Période mecquoise : foi, purification, éducation des individus. Période médinoise : un État, une civilisation, une législation divine ${D(24)}`,
+    `Le changement de qibla : une scission avec les religions précédentes ${D(26)}`,
+    `Question posée par le cours : qu’est-ce que le jihad, pourquoi a-t-il été légiféré ? ${D(25)}`]}
+  ]},
+
+{ id:"badr", titre:"La bataille de Badr", d:"28-34",
+  c:"Badr, Ramadan de l’an 02", cp:"Le jour du discernement : la victoire ne vient que d’Allah.",
+  b:[
+  {k:"pq", h:"Pourquoi sortir ?", i:[
+    `Quraych a pris les biens des musulmans pour les vendre au Sham ${D(28)}`,
+    `Un compagnon est envoyé vérifier l’information`,
+    `Les musulmans sortent vers la caravane, pas pour faire la guerre`,
+    `Abu Sufiane prévient Quraych et met la caravane hors de portée ; Quraych sort pour son honneur`]},
+  {k:"cle", h:"Les deux armées", i:[
+    `Musulmans : 314 hommes, 70 chameaux, 2 chevaux ${D(30)}`,
+    `Quraych : 1000 hommes, 100 chameaux, 700 chevaux (selon le tableau de la diapo)`,
+    `Bilan : 14 morts musulmans (6 mouhajir, 8 ansari) ; 70 morts de Quraych et 70 prisonniers ${D(32)}`,
+    `Le Prophète ﷺ reste 3 jours à Badr : contre-attaque, repos, enterrer les morts des deux camps`]},
+  {k:"der", h:"Le déroulé", i:[
+    `Revue des troupes ; un non-musulman est refusé ; on se relaie sur les montures ${D(28)}`,
+    `Consultation des compagnons (Al-Anfal, v.5-8) ; décision de combattre ${D(29)}`,
+    `Un compagnon conseille de se placer devant les puits et de boucher les autres : <q>ce n’est que ruse, guerre et stratégie</q>`,
+    `Discorde chez Quraych au matin ; rangs, motivation, invocation toute la nuit, poignée de terre (Al-Anfal, v.17) ${D(31)}`,
+    `Duel : Hamza, Ali et Oubayda ibn Al-Harith contre 3 notables de Quraych`,
+    `<q>Ô Allah, si ce groupe de musulmans périt, Tu ne seras plus adoré sur Terre</q> ; les anges en renfort (Al-Anfal, v.9-10) ${D(32)}`]},
+  {k:"qui", h:"Les prisonniers et leurs rançons", i:[
+    `<q>Si Mout’im ibn ‘Adiy était vivant… je les aurais tous relâchés</q> ${D(33)}`,
+    `Deux hommes coupables d’exactions sont exécutés ; les autres traités avec bienfaisance (Al-Insan, v.8)`,
+    `Al-Abbas : rançon plus importante ; Abu Al-‘Assi : Zaynab envoie un bijou de sa mère`,
+    `Souhayl ibn Amr : Omar interdit de lui faire du mal ; Al-Walid ibn Al-Walid paie et embrasse l’islam`,
+    `Sans argent : ceux qui savent lire enseignent aux enfants des musulmans`]},
+  {k:"qui", h:"‘Umayr ibn Wahb", i:[
+    `Son fils est prisonnier ; il veut tuer le Prophète ﷺ mais a famille et dettes ${D(33)}`,
+    `Il part à Médine ; le Prophète ﷺ le fait asseoir et lui révèle son plan ${D(34)}`,
+    `Il embrasse l’islam et retourne appeler Quraych à l’islam`]},
+  {k:"lec", h:"Répercussions et leçons", i:[
+    `Musulmans plus forts, État grandi, Quraych affaibli ; beaucoup embrassent l’islam ; Quraych veut se venger ${D(34)}`,
+    `La consultation, quel que soit le statut (Ash-Shoura, v.38) ${D(30)}`,
+    `Tous les agissements du Prophète ﷺ ne sont pas en tant que Prophète ; son humilité et la liberté des compagnons`,
+    `Le bon comportement même avec ceux qui lui veulent du mal ${D(34)}`,
+    `La victoire ne vient que d’Allah ; Badr, le jour du discernement ; des prophéties réalisées`,
+    `Question du cours : pourquoi combattre alors que les anges suffisent ? ${D(32)}`]}
+  ]},
+
+{ id:"retour", titre:"Le retour à Médine après Badr", d:"36-38",
+  c:"Après Badr : deuil, fêtes et nouvelles menaces", cp:"Jusqu’au mariage avec Hafsa, juste avant Uhud.",
+  b:[
+  {k:"qui", h:"La famille du Prophète ﷺ", i:[
+    `Mort de Rouqaya : enterrée au moment où deux compagnons annoncent la victoire ; Othman ibn Affan était resté auprès d’elle ${D(36)}`,
+    `Mariage d’Ali et Fatima (Shawal ou Dhul Hijja) : un bouclier en dot ; enfants : Al-Hassan, Al-Hussein, Mouhsin, Oum Kalthoum, Zaynab ${D(36)}`,
+    `Mariage avec Hafsa bint Omar (Sha’ban an 3) : son premier mari meurt peu après Badr ; Omar demande à Othman puis à Abu Bakr ; le Prophète ﷺ demande sa main ${D(38)}`]},
+  {k:"cle", h:"Les premières fêtes", i:[
+    `Premier ‘id al-fitr ${D(36)}`,
+    `Chemins différents à l’aller et au retour : saluer tout Médine, vérifier que personne ne manque de rien, répandre la joie, que la Terre témoigne au Jour Dernier`,
+    `Premier ‘id al-adha : deux moutons blancs au contour des yeux noirs ${D(38)}`]},
+  {k:"der", h:"Expédition d’as-Sawiq (Dhul-Hijja an 02)", i:[
+    `Abu Sufiane sort avec 200 hommes de Quraych ${D(37)}`,
+    `Accueilli par l’un des chefs de Banu Nadir`,
+    `Tue un musulman des Ansar et un non-musulman qui lui était associé`]},
+  {k:"der", h:"Expulsion de Banu Qaynouqa’ (mi-Shawal an 02)", i:[
+    `Appelés à l’islam, ils répondent avec arrogance : <q>tu as combattu un groupe de Quraych novice…</q> ; Allah révèle <q>Dis à ceux qui ont mécru : vous serez vaincus…</q> ${D(37)}`,
+    `Ils portent atteinte à une femme musulmane et tuent un musulman ${D(38)}`,
+    `Siège de 15 jours ; Abd Allah ibn Ubay intercède et attrape le Prophète ﷺ par le col`,
+    `Laissés libres avec 3 jours pour quitter Médine ; ils partent pour le Sham`]}
+  ]}
+];
+
+const toc = document.getElementById("toc");
+toc.innerHTML = `<a href="#frise">Frise</a>` + MAPS.map((m,i)=>`<a href="#${m.id}">${i+1}. ${m.titre.replace(/ : .*/,"").replace("Les fondements de la société de Médine","Fondements").replace("Médine à l’arrivée du Prophète ﷺ","Médine à l’arrivée").replace("Le retour à Médine après Badr","Retour après Badr")}</a>`).join("");
+
+document.getElementById("frise-list").innerHTML = FRISE.map(e=>`
+  <li class="ev ${e.c||""}"><div class="when">${e.w}</div><div class="dot"></div>
+  <div class="what"><strong>${e.t}</strong> ${D(e.d)}<p>${e.p}</p></div></li>`).join("");
+
+document.getElementById("maps").innerHTML = MAPS.map((m,i)=>{
+  const kinds=[...new Set(m.b.map(b=>b.k))];
+  return `<section class="map" id="${m.id}">
+  <div class="sec-head"><span class="n">Partie ${i+1}</span><h2>${m.titre}</h2>${D(m.d)}</div>
+  <div class="mm">
+    <div class="center"><h3>${m.c}</h3><p>${m.cp}</p></div>
+    <div class="stem"></div>
+    <div class="branches">${m.b.map(b=>`
+      <div class="br k-${b.k}">
+        <div class="bh"><span class="tag">${KIND[b.k]}</span></div>
+        <h4>${b.h}</h4>
+        <ul>${b.i.map(x=>`<li>${x}</li>`).join("")}</ul>
+        ${b.l?`<div class="lec"><b>Leçons</b><ul>${b.l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+      </div>`).join("")}
+    </div>
+  </div>
+  <p class="recite"><b>À voix haute :</b> raconte « ${m.c} » sans regarder, branche par branche, puis fais la partie ${i+1} du quiz.</p>
+  </section>`}).join("");
+</script>
